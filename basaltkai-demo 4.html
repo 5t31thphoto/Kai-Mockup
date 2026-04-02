@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BasaltKai — Case Intelligence Platform</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Libre+Baskerville:wght@400;700&display=swap');
+
+:root {
+  --bg: #f5f2ed; --sf: #ffffff; --s2: #f0ece5; --b: #ddd6ca;
+  --t1: #2c2a26; --t2: #8a8478;
+  --gold: #b5923a; --blue: #4e7a9b; --sage: #5f8a5c;
+  --red: #b84c4c; --purple: #7d6ba3; --dim: #8a8478;
+  --user: #e8e2d6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--t1);
+}
+button { font-family: inherit; cursor: pointer; }
+button:hover { filter: brightness(0.95); }
+input { font-family: inherit; }
+input::placeholder { color: var(--t2); }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ccc5b8; border-radius: 3px; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+.fade-in { animation: fadeIn 0.25s ease both; }
+
+/* Layout */
+#app { display: flex; height: 100vh; width: 100%; overflow: hidden; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.grow { flex: 1; }
+.scroll { overflow-y: auto; }
+.row { display: flex; align-items: center; }
+.gap4 { gap: 4px; } .gap6 { gap: 6px; } .gap8 { gap: 8px; } .gap10 { gap: 10px; } .gap12 { gap: 12px; } .gap20 { gap: 20px; }
+.shrink0 { flex-shrink: 0; }
+.wrap { flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.end { justify-content: flex-end; }
+.hide { display: none; }
+
+/* Top bar */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; border-bottom: 1px solid var(--b); background: var(--sf); flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+
+/* Logo */
+.logo { width: 32px; height: 32px; border-radius: 7px; background: linear-gradient(145deg, #b5923a, #96772e); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; letter-spacing: -0.04em; font-family: 'Libre Baskerville', Georgia, serif; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.logo-sm { width: 26px; height: 26px; font-size: 10px; border-radius: 6px; }
+.logo-lg { width: 36px; height: 36px; font-size: 14px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; background: var(--gold); color: #fff; border: none; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.btn2 { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--s2); color: var(--t1); border: 1px solid var(--b); border-radius: 7px; font-size: 12px; font-weight: 500; }
+.btn-ghost { display: inline-flex; align-items: center; gap: 5px; background: transparent; border: none; color: var(--t2); font-size: 12px; padding: 4px 8px; border-radius: 6px; }
+.btn-sm { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; background: var(--gold); color: #fff; border: none; border-radius: 6px; font-size: 11px; font-weight: 600; }
+.btn-sm2 { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; background: var(--s2); color: var(--t1); border: 1px solid var(--b); border-radius: 6px; font-size: 11px; }
+
+/* Divider */
+.vdiv { width: 1px; height: 20px; background: var(--b); }
+
+/* Stats row */
+.stats-row { display: flex; align-items: center; padding: 10px 24px; border-bottom: 1px solid var(--b); background: var(--sf); flex-wrap: wrap; gap: 4px; }
+.stat-n { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-l { font-size: 11px; color: var(--t2); }
+.stat-div { width: 1px; height: 16px; background: var(--b); margin: 0 8px; }
+
+/* Case rows */
+.case-row { display: flex; align-items: center; width: 100%; text-align: left; background: var(--sf); border: 1px solid var(--b); border-radius: 9px; padding: 14px 18px; color: var(--t1); transition: all 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.case-row:hover { border-color: var(--gold); }
+.case-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.case-meta { font-size: 11px; color: var(--t2); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.04em; }
+
+/* Cards */
+.card { background: var(--sf); border: 1px solid var(--b); border-radius: 9px; margin-bottom: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.card-head { display: flex; flex-direction: column; padding: 12px 16px 8px; cursor: pointer; gap: 6px; }
+.card-head-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-head-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.card-desc { font-size: 12.5px; color: var(--t2); line-height: 1.55; padding: 0 16px 12px; cursor: pointer; }
+.card-body { padding: 4px 16px 16px; border-top: 1px solid var(--b); margin-top: 4px; padding-top: 14px; }
+.type-tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.03em; text-transform: uppercase; flex-shrink: 0; }
+.status-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; border: 1px solid; white-space: nowrap; }
+.icd-chip { font-size: 10px; font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--purple); background: #7d6ba312; padding: 2px 7px; border-radius: 4px; }
+.soap-tag { font-size: 9px; font-weight: 700; color: var(--blue); background: #4e7a9b12; padding: 2px 6px; border-radius: 3px; }
+.ctx-tag { font-size: 9px; font-weight: 600; color: var(--dim); background: #8a847814; padding: 2px 5px; border-radius: 3px; }
+.conf-bar { width: 28px; height: 4px; border-radius: 2px; background: var(--s2); position: relative; display: inline-block; }
+.conf-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px; }
+.source-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--s2); border: 1px solid var(--b); color: var(--blue); padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.field-input { flex: 1; background: var(--s2); border: 1px solid var(--b); border-radius: 5px; padding: 5px 8px; color: var(--t1); font-size: 12.5px; outline: none; min-width: 0; }
+.fields-grid { display: flex; flex-direction: column; gap: 8px; }
+.field-row { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.5; }
+.field-row-soap { border-left: 2px solid var(--blue); padding-left: 10px; margin: 2px 0; }
+.field-label { color: var(--t2); min-width: 120px; max-width: 140px; flex-shrink: 0; font-size: 12px; }
+.field-label-soap { color: var(--blue); font-weight: 600; min-width: 120px; max-width: 140px; flex-shrink: 0; font-size: 12px; }
+.field-label-warn { color: var(--red); font-weight: 600; min-width: 120px; max-width: 140px; flex-shrink: 0; font-size: 12px; }
+.field-value { color: var(--t1); flex: 1; min-width: 0; word-wrap: break-word; }
+.field-value-money { color: var(--sage); font-weight: 600; }
+.field-value-warn { color: var(--red); }
+.field-full { grid-column: 1 / -1; }
+
+/* Sidebar */
+.sidebar { width: 270px; min-width: 270px; background: var(--sf); border-right: 1px solid var(--b); display: flex; flex-direction: column; }
+.side-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--b); }
+.chat-item { width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 9px 11px; color: var(--t1); margin-bottom: 2px; }
+.chat-item.active { background: var(--s2); border-color: var(--b); }
+.chat-item:hover:not(.active) { background: var(--s2); }
+.unread { background: var(--gold); color: #fff; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 8px; min-width: 16px; text-align: center; line-height: 16px; }
+.chat-doc { display: flex; align-items: center; gap: 6px; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 5px; padding: 5px 8px; color: var(--t1); margin-bottom: 1px; }
+.chat-doc.active { background: var(--s2); border-color: var(--b); }
+
+/* Chat bubbles */
+.chat-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; border-bottom: 1px solid var(--b); background: var(--sf); }
+.bubble-user { background: var(--user); color: var(--t1); border-radius: 14px 14px 4px 14px; padding: 10px 16px; max-width: 70%; font-size: 13px; line-height: 1.55; }
+.bubble-ai { background: #faf8f5; border: 1px solid var(--b); border-radius: 14px 14px 14px 4px; padding: 12px 16px; max-width: 80%; line-height: 1.6; }
+.cite-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--s2); border: 1px solid var(--b); color: var(--blue); padding: 2px 8px; border-radius: 5px; font-size: 10px; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse 0.8s infinite; display: inline-block; }
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+/* Input bar */
+.input-wrap { display: flex; align-items: center; background: var(--s2); border: 1px solid var(--b); border-radius: 12px; padding: 4px 4px 4px 16px; gap: 8px; }
+.input-wrap input { flex: 1; border: none; outline: none; background: transparent; color: var(--t1); font-size: 13px; padding: 9px 0; }
+.send-btn { width: 34px; height: 34px; border-radius: 8px; border: none; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+/* Doc preview panel */
+.doc-panel { width: 370px; min-width: 370px; background: var(--sf); border-left: 1px solid var(--b); display: flex; flex-direction: column; animation: fadeIn 0.2s ease; }
+.doc-pre { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: #3a3832; }
+
+/* Ingest log */
+.log { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.7; }
+.log-divider { border-top: 1px solid var(--b); margin: 12px 0; }
+.log-header { font-weight: 700; font-size: 13px; color: var(--gold); margin-top: 8px; }
+.progress-bar { height: 5px; background: var(--s2); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+/* Avatar */
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+/* Markdown bold */
+.md-bold { color: #8a6f2a; font-weight: 600; }
+.cat-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; vertical-align: middle; }
+
+/* Letterhead preview styles */
+.letterhead { background: #fff; color: #333; padding: 24px; border-radius: 4px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 11px; line-height: 1.6; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e5dfd5; }
+.letterhead h1 { color: #4e7a9b; font-size: 16px; margin-bottom: 2px; }
+.letterhead .tagline { color: #5f8a5c; font-size: 10px; letter-spacing: 0.06em; }
+.letterhead .gold-rule { height: 2px; background: linear-gradient(90deg, #b5923a, #96772e, #b5923a); margin: 12px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// BasaltKai Interactive Mockup — Vanilla JS, zero dependencies
+// ═══════════════════════════════════════════════════════════════════════
+
+const CASES = [
+  { id:"a1b2c3d4",name:"Smith, Jane — MVA",client:"Jane Smith",dol:"2024-03-15",status:"REVIEW",type:"Rear-end MVA",pages:3847,docs:14,encounters:47,specials:128450,attorney:"Jared Ruchti, Esq.",solWarning:false },
+  { id:"e5f6g7h8",name:"Martinez, Elena — Slip & Fall",client:"Elena Martinez",dol:"2024-07-22",status:"FINALIZED",type:"Premises Liability",pages:2105,docs:9,encounters:31,specials:67230,attorney:"Jared Ruchti, Esq.",solWarning:false },
+  { id:"i9j0k1l2",name:"Nguyen, David — MVA",client:"David Nguyen",dol:"2024-11-08",status:"INGESTING",type:"T-bone MVA",pages:1540,docs:7,encounters:0,specials:0,attorney:"Scott Beck, Esq.",solWarning:false },
+  { id:"m3n4o5p6",name:"Johnson, Mark — Work Comp",client:"Mark Johnson",dol:"2023-09-10",status:"REVIEW",type:"Workplace Injury",pages:5210,docs:19,encounters:63,specials:214780,attorney:"Jared Ruchti, Esq.",solWarning:true },
+  { id:"q7r8s9t0",name:"Williams, Sandra — MVA",client:"Sandra Williams",dol:"2025-01-03",status:"NEW",type:"Rear-end MVA",pages:0,docs:6,encounters:0,specials:0,attorney:"Scott Beck, Esq.",solWarning:false },
+];
+
+const DOCS = [
+  {id:"d1",name:"ER Records — St. Luke's Boise.pdf",pages:14,cat:"Post",quotable:true},
+  {id:"d2",name:"Ortho Records — Dr. Patel.pdf",pages:22,cat:"Post",quotable:true},
+  {id:"d3",name:"PT Records — ProMotion Rehab.pdf",pages:18,cat:"Post",quotable:true},
+  {id:"d4",name:"MRI Report — Treasure Valley Imaging.pdf",pages:4,cat:"Imaging",quotable:true},
+  {id:"d5",name:"Police Report — BPD #24-04817.pdf",pages:6,cat:"Liability",quotable:true},
+  {id:"d6",name:"Billing — St. Luke's.pdf",pages:3,cat:"Bills",quotable:true},
+  {id:"d7",name:"Billing — Dr. Patel.pdf",pages:2,cat:"Bills",quotable:true},
+  {id:"d8",name:"Billing — ProMotion Rehab.pdf",pages:2,cat:"Bills",quotable:true},
+  {id:"d9",name:"Billing — Treasure Valley Imaging.pdf",pages:1,cat:"Bills",quotable:true},
+  {id:"d10",name:"Pre-Accident PCP Records.pdf",pages:8,cat:"Pre",quotable:true},
+  {id:"d11",name:"Prior Claim File — 2019.pdf",pages:42,cat:"^Context",quotable:false},
+  {id:"d12",name:"Wage Records — Employer.pdf",pages:4,cat:"Bills",quotable:true},
+];
+
+const DOC_PREVIEWS = {
+d1: `ST. LUKE'S REGIONAL MEDICAL CENTER — EMERGENCY DEPARTMENT
+Boise, Idaho
+
+Patient: Jane Smith    DOB: 08/22/1990    MRN: SL-4481920
+Date of Service: 03/15/2024    Arrival: 14:42    Discharge: 21:15
+
+CHIEF COMPLAINT: Neck and back pain s/p motor vehicle accident
+
+SUBJECTIVE:
+Patient reports 8/10 neck pain, 7/10 upper back pain, 6/10
+lower back pain, headache. Denies numbness/tingling, LOC.
+
+OBJECTIVE:
+VITALS: BP 142/88, HR 96, RR 18, Temp 98.4°F
+C-spine: TTP C4-C7 paraspinals bilateral
+Lumbar: TTP L3-L5, paravertebral spasm bilateral
+Neuro: CN II-XII intact, UE/LE 5/5, sensation intact
+
+IMAGING:
+CT Head: No acute intracranial pathology
+CT C-spine: No fracture. Mild disc bulge C5-C6.
+XR Lumbar: No fracture. Mild L4-L5 disc space narrowing.
+
+ASSESSMENT:
+1. Cervical strain — S13.4XXA
+2. Thoracic strain — S23.3XXA
+3. Lumbar strain — S39.012A
+4. Post-concussive headache — S06.0X0A
+
+PLAN:
+Flexeril 10mg TID, Ibuprofen 800mg TID
+Follow up orthopedics within 1 week.
+
+Dr. Rebecca Kim, MD — Emergency Medicine`,
+
+d5: `BOISE POLICE DEPARTMENT
+TRAFFIC COLLISION REPORT
+
+Report #: 24-04817
+Date of Incident: March 15, 2024
+Location: Capitol Blvd & Front St, Boise, Idaho
+
+V1 (Struck): 2021 Honda Civic — Jane Smith
+V2 (Striking): 2019 Ford F-150 — David Chen
+
+V1 stopped at red light. V2 failed to stop, struck V1
+from rear at approx 35-40 mph.
+
+V1 driver transported by Ada County Paramedics to
+St. Luke's Regional Medical Center.
+
+V2 driver stated looking at phone.
+
+FAULT: David Chen cited:
+  - Following too close — IC §49-654
+  - Inattentive driving — IC §49-1401
+
+Ofc. James Rodriguez #4472`,
+
+d4: `TREASURE VALLEY IMAGING CENTER — Boise, Idaho
+MRI REPORT
+
+Patient: Jane Smith    DOS: 04/02/2024
+Exam: MRI Cervical Spine w/o contrast (3T)
+
+FINDINGS:
+C5-C6: Broad-based disc herniation 4.2mm, right
+  paracentral. Moderate right neural foraminal stenosis.
+  Right C6 nerve root effacement.
+C4-C5: Mild disc bulge.
+C6-C7: Small protrusion 2.1mm.
+
+IMPRESSION:
+1. C5-C6 disc herniation — LIKELY POST-TRAUMATIC
+2. C4-C5, C6-C7 mild changes
+
+Dr. Alan Morris, MD — Neuroradiology`,
+
+"demand-preview": `
+─────────────────────────────────────────────
+   RUCHTI & BECK
+   Your Idaho Law Team
+   950 W. Bannock Street, Suite 1100
+   Boise, Idaho 83702
+   (208) 555-0142
+─────────────────────────────────────────────
+
+March 20, 2026
+
+Via Certified Mail
+
+StateFarm Insurance
+Attn: Claims Department
+
+RE: DEMAND FOR SETTLEMENT
+Claimant: Jane Smith
+Claim No.: SF-2024-8834710
+Date of Loss: March 15, 2024
+
+Dear Claims Adjuster:
+
+This firm represents Jane Smith in connection with
+injuries sustained in a rear-end motor vehicle accident
+on March 15, 2024, at Capitol Boulevard and Front Street,
+Boise, Idaho.
+
+LIABILITY
+
+[AI-drafted section would appear here — generated from
+case RAG context with Idaho law citations]
+
+David Chen was cited by Boise Police Department for
+following too close (IC §49-654) and inattentive driving
+(IC §49-1401). Liability is clear and undisputed.
+
+INJURIES AND DAMAGES
+
+[AI-drafted narrative from medical chronology RAG]
+
+SPECIAL DAMAGES (Python-computed):
+
+  St. Luke's Hospital ED ............ $  8,420.00
+  Dr. Patel — Ortho (5 visits) ...... $  1,595.00
+  Cervical ESI — C5-C6 .............. $  4,850.00
+  Treasure Valley Imaging — MRI ...... $  3,200.00
+  ProMotion Rehab — PT (24 visits) ... $  8,400.00
+  ─────────────────────────────────────────────
+  TOTAL MEDICAL SPECIALS ............. $ 26,465.00
+
+DEMAND
+
+[AI-drafted closing with Idaho Code §6-1603 cap
+analysis and §6-801 comparative fault discussion]
+
+Respectfully submitted,
+
+
+_____________________________
+Jared Ruchti, Esq.
+RUCHTI & BECK
+`
+};
+
+const ENCOUNTERS = [
+  {id:"enc-1",type:"Incident",status:"ready",confidence:.97,date:"2024-03-15",provider:"BPD — Ofc. Rodriguez",facility:"Capitol Blvd & Front St, Boise",desc:"Rear-end MVA. Struck from behind at ~35-40 mph. At-fault driver David Chen cited IC §49-654, IC §49-1401. Transported by Ada County Paramedics to St. Luke's.",icd:[],soap:false,src:"d5",pg:1,quotable:true,cat:"Liability",fields:{"Report #":"24-04817","At-Fault":"David Chen","Citations":"IC §49-654, IC §49-1401","Speed Est.":"35-40 mph","Transport":"Ada County Paramedics → St. Luke's"}},
+  {id:"enc-2",type:"Encounter",status:"ready",confidence:.96,date:"2024-03-15",provider:"Dr. Rebecca Kim, MD",facility:"St. Luke's ED",desc:"Same-day ER eval. Cervical, thoracic, lumbar strain + post-concussive HA. CT head neg. CT c-spine: disc bulge C5-C6.",icd:["S13.4XXA","S23.3XXA","S39.012A","S06.0X0A"],soap:true,src:"d1",pg:3,quotable:true,cat:"Post",fields:{"Visit Type":"Emergency Department","S — Subjective":"Neck 8/10, upper back 7/10, LBP 6/10, headache. Denies numbness.","O — Objective":"C-spine TTP C4-C7, L-spine TTP L3-L5 w/ spasm. Neuro intact. Cx ROM limited.","A — Assessment":"Cervical strain (S13.4XXA), Thoracic (S23.3XXA), Lumbar (S39.012A), HA (S06.0X0A)","P — Plan":"Flexeril 10mg TID, Ibuprofen 800mg TID, ortho f/u 1 week","Imaging":"CT Head (neg), CT C-spine (bulge C5-C6), XR T/L-spine (neg)","Work Status":"Off work","Billed":"$8,420.00"}},
+  {id:"enc-3",type:"Encounter",status:"ready",confidence:.94,date:"2024-03-22",provider:"Dr. Raj Patel, MD",facility:"Idaho Spine & Ortho",desc:"Initial ortho eval 1 wk post-MVA. Persistent cervical/lumbar pain. Cervical MRI ordered.",icd:["M54.12","M54.5"],soap:true,src:"d2",pg:2,quotable:true,cat:"Post",fields:{"Visit Type":"Initial Ortho Eval","S — Subjective":"Persistent neck/back pain. Difficulty sleeping. New R arm tingling.","O — Objective":"Cervical ROM limited all planes. Spurling's positive R.","A — Assessment":"Cervicalgia (M54.12), Low back pain (M54.5). R/O disc pathology.","P — Plan":"MRI c-spine ordered. Modified duty — no lift >5 lbs.","Billed":"$385.00"}},
+  {id:"enc-4",type:"Encounter",status:"ready",confidence:.95,date:"2024-04-02",provider:"Dr. Alan Morris, MD",facility:"Treasure Valley Imaging",desc:"MRI c-spine: C5-C6 disc herniation 4.2mm, R paracentral, moderate R foraminal stenosis, C6 root effacement. 'Likely post-traumatic.'",icd:["M50.122"],soap:false,src:"d4",pg:1,quotable:true,cat:"Imaging",fields:{"Exam":"MRI C-spine w/o contrast (3T)","Key Finding":"C5-C6 herniation 4.2mm — R paracentral","Stenosis":"Moderate R foraminal, mild central canal","Nerve Root":"Right C6 effacement","Causation":"\"Likely post-traumatic given clinical history\"","Billed":"$3,200.00"}},
+  {id:"enc-5",type:"Encounter",status:"needs_review",confidence:.79,date:"2024-04-08",provider:"Dr. Raj Patel, MD",facility:"Idaho Spine & Ortho",desc:"Follow-up w/ MRI results. Herniation confirmed. PT referral 3x/wk × 8 wks. Provider name low confidence (handwritten).",icd:["M50.122","M54.12"],soap:true,src:"d2",pg:6,quotable:true,cat:"Post",fields:{"Visit Type":"Follow-up — MRI review","S — Subjective":"Persistent neck pain, worsening R arm radiculopathy.","O — Objective":"MRI reviewed. Decreased Cx ROM. Spurling's positive R.","A — Assessment":"C5-C6 disc herniation, post-traumatic (M50.122).","P — Plan":"PT 3x/wk × 8 wks. Consider ESI.","⚠ Provider Name":"Handwritten signature — confirm Dr. Raj Patel","Billed":"$275.00"}},
+  {id:"enc-6",type:"Encounter",status:"needs_review",confidence:.73,date:"2024-04-15",provider:"Dr. Lisa Tran, DPT",facility:"ProMotion Rehab",desc:"PT initial eval. Cervical ROM significantly limited. Core deficits. Scan quality issues pp.2-3.",icd:["M54.12","M54.5"],soap:true,src:"d3",pg:1,quotable:true,cat:"Post",fields:{"Visit Type":"PT Initial Evaluation","S — Subjective":"Neck 7/10, LBP 5/10, R arm tingling with overhead activity.","O — Objective":"Cx Flex 30° (n=50°), Ext 20° (n=60°), Rot 40° bilat (n=80°). Core poor.","A — Assessment":"Significant Cx ROM deficits. Core instability. Good rehab potential.","P — Plan":"3x/wk: manual therapy, McKenzie, stabilization.","⚠ Scan Quality":"Pages 2-3 partially illegible","Billed":"$350.00"}},
+  {id:"enc-7",type:"Encounter",status:"flagged",confidence:.58,date:"2024-02-10",provider:"Unknown (see note)",facility:"— Confirm —",desc:"⚠ DATE CONFLICT: 02/10/2024 PREDATES DOL 03/15/2024. Header shows fax 'Received' stamp. Content references post-MVA symptoms.",icd:[],soap:false,src:"d2",pg:14,quotable:true,cat:"Post",fields:{"⚠ Date Flag":"02/10/2024 is BEFORE DOL 03/15/2024","Header Stamp":"\"Received 02/10/2024\" — fax margin","Content Refs":"Post-MVA symptoms, cervical pain","⚠ Provider":"Not found — continuation page","Action Req'd":"1) Correct date  2) ID provider  3) Link encounter"}},
+  {id:"enc-8",type:"Encounter",status:"ready",confidence:.92,date:"2024-05-20",provider:"Dr. Raj Patel, MD",facility:"Idaho Spine & Ortho",desc:"5 wks PT follow-up. ~40% improvement cervical. Persistent R arm radiculopathy. Cervical ESI recommended.",icd:["M50.122","M54.12","M54.41"],soap:true,src:"d2",pg:10,quotable:true,cat:"Post",fields:{"Visit Type":"Follow-up","S — Subjective":"Neck improved ~40%. R arm pain persistent.","O — Objective":"Improved Cx ROM, not normalized. Spurling's positive R.","A — Assessment":"C5-C6 herniation, cervicalgia, R radiculopathy (M54.41)","P — Plan":"Cervical ESI at C5-C6. Continue PT. Off work.","Billed":"$275.00"}},
+  {id:"enc-9",type:"Encounter",status:"ready",confidence:.91,date:"2024-06-03",provider:"Dr. Raj Patel, MD",facility:"Idaho Spine & Ortho — Procedure",desc:"Cervical ESI C5-C6 under fluoroscopy. Depo-Medrol 80mg + Bupivacaine. Tolerated well.",icd:["M50.122"],soap:false,src:"d2",pg:13,quotable:true,cat:"Post",fields:{"Procedure":"Cervical ESI — C5-C6 interlaminar","Guidance":"Fluoroscopy","Injection":"Depo-Medrol 80mg + Bupivacaine 0.25%","Tolerance":"Good — vitals stable","Billed":"$4,850.00"}},
+  {id:"enc-10",type:"Encounter",status:"ctx",confidence:.88,date:"2019-06-14",provider:"Dr. Thompson, MD",facility:"Primary Health — Boise",desc:"Pre-accident annual physical (^Context). No neck/back complaints. Active lifestyle. Context-only — not quotable.",icd:["Z00.00"],soap:true,src:"d11",pg:4,quotable:false,cat:"^Context",fields:{"Visit Type":"Annual physical — pre-accident","Musculoskeletal":"No complaints","Prior Spine":"None documented","Activity":"Active — runs 3x/wk","Note":"^Context folder — quotable=false"}},
+];
+
+const CHATS = [
+  {id:"ch-1",name:"Medical Chronology",last:"The C5-C6 herniation at 4.2mm with C6 root effacement is key…",time:"1 hr ago",unread:0,docs:["d1","d2","d4"]},
+  {id:"ch-2",name:"Liability Analysis",last:"Police report establishes fault — Chen cited IC §49-654…",time:"3 hrs ago",unread:0,docs:["d5"]},
+  {id:"ch-3",name:"Damages Calc",last:"Medical specials $128,450. Under IC §6-1603 the cap…",time:"Yesterday",unread:2,docs:["d6","d7","d8","d9","d12"]},
+  {id:"ch-4",name:"Pre-existing",last:"2019 PCP records: no prior neck/back complaints…",time:"Yesterday",unread:0,docs:["d10","d11","d2"]},
+  {id:"ch-5",name:"Demand Letter",last:"Liability and damages sections assembled…",time:"Mar 20",unread:1,docs:["d1","d2","d4","d5"]},
+];
+
+const CHAT_MSGS = {
+"ch-1":[
+  {role:"ai",text:"I've reviewed all post-accident medical records for Jane Smith (DOL: 03/15/2024).\n\nThe ER at St. Luke's shows same-day presentation with cervical, thoracic, and lumbar strain plus post-concussive headache. CT c-spine revealed a **mild disc bulge at C5-C6** on initial imaging.\n\nThe key finding: **04/02 MRI** shows a **4.2mm C5-C6 disc herniation** with right paracentral component, moderate foraminal stenosis, and **C6 nerve root effacement**. Dr. Morris noted it was **\"likely post-traumatic.\"**\n\nTreatment: ER → ortho → MRI → PT 3x/wk → cervical ESI when conservative care plateaued at ~40%.",sources:[{file:"ER Records — St. Luke's Boise.pdf",pg:3,doc:"d1"},{file:"MRI Report — Treasure Valley Imaging.pdf",pg:1,doc:"d4"},{file:"Ortho Records — Dr. Patel.pdf",pg:13,doc:"d2"}]},
+  {role:"user",text:"What about the flagged date on page 14 of Dr. Patel's records?"},
+  {role:"ai",text:"That's a **Received stamp error** — flagged in the review table.\n\nPage 14 has a fax header of **02/10/2024** which predates DOL. The content references post-MVA symptoms. The pipeline caught this: any date before 03/15/2024 auto-flags.\n\nConfidence is LOW and the provider name is missing (continuation page). You'll need to correct the date and link it before finalizing.",sources:[{file:"Ortho Records — Dr. Patel.pdf",pg:14,doc:"d2"}]},
+],
+"ch-3":[
+  {role:"ai",text:"Damages from billing records:\n\n**Medical Specials (Python-computed):**\n\nSt. Luke's ED: $8,420.00\nDr. Patel Ortho (5 visits + ESI): $6,060.00\nTreasure Valley MRI: $3,200.00\nProMotion PT (24 visits): $8,400.00\n**Subtotal: $26,080.00**\n\nUnder **IC §6-1603**, non-economic cap is ~**$369,474**. The disc herniation with nerve root involvement supports a claim near the cap.\n\n**IC §6-801**: police report shows 100% defendant fault — no reduction.\n\n**2-year SOL** (IC §5-219) runs to **03/15/2026**.\n\n⚠ Lost wages and future medical not yet calculated.",sources:[{file:"Billing — St. Luke's.pdf",pg:1,doc:"d6"},{file:"Billing — Dr. Patel.pdf",pg:1,doc:"d7"}]},
+],
+"ch-5":[
+  {role:"ai",text:"I've assembled a demand letter draft using the case RAG. The document uses the **Ruchti & Beck letterhead** template with firm branding.\n\nThe letter includes:\n• Liability section citing the BPD report and IC §49-654/§49-1401\n• Injuries narrative from the medical chronology\n• Python-computed special damages table ($26,465 medical specials)\n• Closing demand with **IC §6-1603** cap analysis\n\nYou can preview the generated document in the right panel. Click the source citations to verify against the original records.",sources:[{file:"Police Report — BPD #24-04817.pdf",pg:1,doc:"d5"},{file:"Ortho Records — Dr. Patel.pdf",pg:2,doc:"d2"}]},
+],
+};
+
+const INGEST = [
+  {msg:"Starting ingestion for Smith, Jane — MVA",type:"info"},
+  {msg:"Validating case manifest… ✓",type:"ok"},{msg:"Scanning: 12 PDFs across 6 folders",type:"info"},
+  {msg:"Folders: Post(4) Bills(4) Imaging(1) Liability(1) Pre(1) ^Context(1)",type:"info"},
+  {msg:"Parsing: ER Records — St. Luke's (14 pg)",type:"info"},
+  {msg:"  Docling OCR + layout — 14 pages ✓",type:"ok"},
+  {msg:"  Header zones stripped: 3 'Received' stamps",type:"info"},
+  {msg:"  Encounters: 1 | SOAP on 8 pages",type:"info"},
+  {msg:"  Chunks: 14 PAGE + 38 SUBPAGE ✓",type:"ok"},
+  {msg:"Parsing: Ortho Records — Dr. Patel (22 pg)",type:"info"},
+  {msg:"  Docling OCR — 22 pages ✓",type:"ok"},
+  {msg:"  Encounters: 5 found",type:"info"},
+  {msg:"  ⚠ DATE CONFLICT p.14: 2024-02-10 < DOL",type:"warn"},
+  {msg:"  ⚠ Provider name missing p.14",type:"warn"},
+  {msg:"  Chunks: 22 PAGE + 56 SUBPAGE ✓",type:"ok"},
+  {msg:"Parsing: PT Records — ProMotion (18 pg)",type:"info"},
+  {msg:"  OCR ✓ | ⚠ Scan quality pp.2-3",type:"warn"},
+  {msg:"  Encounters: 2 found ✓",type:"ok"},
+  {msg:"Parsing: MRI Report (4 pg) — text layer",type:"info"},
+  {msg:"  ICD-10: M50.122 ✓",type:"ok"},
+  {msg:"Parsing: Police Report BPD (6 pg)",type:"info"},
+  {msg:"  Fault: Chen — IC §49-654, §49-1401 ✓",type:"ok"},
+  {msg:"^Context: Prior Claim (42 pg) — quotable=false ✓",type:"info"},
+  {msg:"Billing records (4 files) ✓",type:"ok"},
+  {msg:"---",type:"div"},
+  {msg:"EXTRACTION COMPLETE",type:"head"},
+  {msg:"  Encounters: 10 | Specials: $128,450",type:"info"},
+  {msg:"  Flagged: 1 date + 2 review",type:"warn"},
+  {msg:"  FAISS: 312 chunks (768-dim)",type:"info"},
+  {msg:"⏸ Review encounters before finalizing.",type:"pause"},
+];
+
+// ═══════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════
+const state = {
+  screen: "cases", activeCase: CASES[0], items: JSON.parse(JSON.stringify(ENCOUNTERS)),
+  expanded: null, editing: null, editFields: {},
+  ingestIdx: 0, ingestRunning: false,
+  activeChat: "ch-1", chatInput: "", typing: false, previewDoc: null,
+  chatMsgs: JSON.parse(JSON.stringify(CHAT_MSGS)),
+};
+
+const STATUS = {ready:{l:"Ready",c:"var(--sage)"},needs_review:{l:"Needs Review",c:"var(--gold)"},flagged:{l:"Flagged",c:"var(--red)"},sent:{l:"Approved",c:"var(--blue)"},edited:{l:"Edited",c:"#4a8ab0"},ctx:{l:"Context Only",c:"var(--dim)"}};
+const CAT_C = {Post:"var(--sage)",Bills:"var(--gold)",Imaging:"#4a8ab0",Liability:"var(--red)",Pre:"var(--purple)","^Context":"var(--dim)"};
+
+function $(sel, ctx) { return (ctx||document).querySelector(sel); }
+function h(tag, cls, html, attrs) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (html !== undefined && html !== null) { if (typeof html === 'string') el.innerHTML = html; else el.appendChild(html); }
+  if (attrs) Object.entries(attrs).forEach(([k,v]) => { if (k === 'style' && typeof v === 'object') Object.assign(el.style, v); else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v); else el.setAttribute(k, v); });
+  return el;
+}
+function fmtM(n) { return n ? '$'+n.toLocaleString('en-US',{minimumFractionDigits:2}) : '—'; }
+function md(text) {
+  return text.replace(/\*\*([^*]+)\*\*/g, '<span class="md-bold">$1</span>');
+}
+function logo(cls) { return `<div class="logo ${cls||''}">BK</div>`; }
+
+// ═══════════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════════
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  if (state.screen === 'cases') renderCases(app);
+  else if (state.screen === 'ingest') renderIngest(app);
+  else if (state.screen === 'review') renderReview(app);
+  else if (state.screen === 'chat') renderChat(app);
+}
+
+// ── CASES ──────────────────────────────────────────────────────────────
+function renderCases(app) {
+  app.innerHTML = `
+  <div class="col grow">
+    <div class="topbar">
+      <div class="row gap10">${logo()}<div><div style="font-weight:700;font-size:16px;letter-spacing:-0.01em">BasaltKai</div><div style="font-size:10px;color:var(--t2);letter-spacing:0.04em">CASE INTELLIGENCE PLATFORM</div></div></div>
+      <div class="row gap8"><span style="font-size:11px;color:var(--t2)">Sarah Chen</span><div class="avatar">SC</div></div>
+    </div>
+    <div class="col grow scroll" style="padding:24px 32px">
+      <div class="row between" style="margin-bottom:20px"><div style="font-size:20px;font-weight:700">Cases</div><button class="btn">+ New Case</button></div>
+      <div id="case-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>`;
+  const list = $('#case-list', app);
+  CASES.forEach(c => {
+    const sc = {NEW:"var(--dim)",INGESTING:"#4a8ab0",REVIEW:"var(--gold)",FINALIZED:"var(--sage)",ARCHIVED:"var(--dim)"}[c.status];
+    const row = h('button','case-row',null,{onClick:()=>{state.activeCase=c;state.screen=c.status==='REVIEW'?'review':c.status==='FINALIZED'?'chat':'ingest';render();}});
+    row.innerHTML = `
+      <div class="row gap12 grow" style="min-width:0"><span class="status-dot" style="background:${sc}"></span><div style="min-width:0"><div class="case-name">${c.name}</div><div class="case-meta">DOL: ${c.dol} · ${c.type} · ${c.attorney}</div></div></div>
+      <div class="row gap20 shrink0" style="font-size:12px;color:var(--t2)">${c.docs} docs<span>${c.pages>0?c.pages.toLocaleString()+' pg':'—'}</span><span>${c.encounters>0?c.encounters+' enc':'—'}</span><span style="font-weight:600;color:${c.specials>0?'var(--sage)':'var(--t2)'}">${c.specials>0?fmtM(c.specials):'—'}</span><span class="status-tag" style="background:${sc}18;color:${sc}">${c.status}</span>${c.solWarning?'<span style="color:var(--red);font-weight:700;font-size:11px">⚠ SOL</span>':''}</div>`;
+    list.appendChild(row);
+  });
+}
+
+// ── INGEST ──────────────────────────────────────────────────────────────
+function renderIngest(app) {
+  const c = state.activeCase;
+  const pct = Math.min(100, Math.round(state.ingestIdx / INGEST.length * 100));
+  const done = state.ingestIdx >= INGEST.length;
+  app.innerHTML = `
+  <div class="col grow">
+    <div class="topbar"><div class="row gap10"><button class="btn-ghost" id="back-btn">← Cases</button><div class="vdiv"></div>${logo('logo-sm')}<div><div style="font-weight:600;font-size:13px">${c.name}</div><div style="font-size:10px;color:var(--t2)">Ingestion</div></div></div></div>
+    <div class="col grow scroll" style="padding:24px 32px">
+      <div style="margin-bottom:20px"><div class="row between" style="margin-bottom:6px"><span style="font-size:13px;font-weight:600">Progress</span><span style="font-size:12px;color:var(--t2)">${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${done?'var(--sage)':'var(--gold)'}"></div></div></div>
+      ${!state.ingestRunning && state.ingestIdx===0 ? `<div style="text-align:center;padding:60px 0"><div style="font-size:14px;color:var(--t2);margin-bottom:12px">${c.docs} PDFs ready</div><button class="btn" id="start-btn">▶ Start Ingestion</button></div>` : ''}
+      <div class="log" id="log-area"></div>
+      ${done ? `<div class="row gap10" style="margin-top:20px"><button class="btn" id="to-review">☰ Review Table</button><button class="btn2" id="to-chat">💬 Case Chat</button></div>` : ''}
+    </div>
+  </div>`;
+  $('#back-btn',app).onclick = () => { state.screen='cases'; state.ingestIdx=0; state.ingestRunning=false; render(); };
+  if ($('#start-btn',app)) $('#start-btn',app).onclick = () => { state.ingestRunning=true; runIngest(); };
+  if ($('#to-review',app)) $('#to-review',app).onclick = () => { state.screen='review'; render(); };
+  if ($('#to-chat',app)) $('#to-chat',app).onclick = () => { state.screen='chat'; render(); };
+  const logArea = $('#log-area',app);
+  for (let i=0;i<state.ingestIdx;i++) {
+    const l = INGEST[i];
+    if (l.type==='div') { logArea.appendChild(h('div','log-divider')); continue; }
+    if (l.type==='head') { logArea.appendChild(h('div','log-header',l.msg)); continue; }
+    const color = {info:'var(--t2)',ok:'var(--sage)',warn:'var(--gold)',pause:'var(--blue)'}[l.type]||'var(--t2)';
+    logArea.appendChild(h('div','',l.msg,{style:{color}}));
+  }
+}
+function runIngest() {
+  if (!state.ingestRunning || state.ingestIdx >= INGEST.length) { state.ingestRunning=false; render(); return; }
+  state.ingestIdx++;
+  render();
+  setTimeout(runIngest, 80 + Math.random()*120);
+}
+
+// ── REVIEW ──────────────────────────────────────────────────────────────
+function renderReview(app) {
+  const c = state.activeCase;
+  const items = state.items;
+  const rc = items.filter(i=>i.status==='ready').length;
+  const pd = state.previewDoc;
+  const preview = pd ? (DOC_PREVIEWS[pd] || null) : null;
+  const previewDocInfo = pd ? DOCS.find(d=>d.id===pd) : null;
+
+  app.innerHTML = `
+  <div class="col grow" style="min-width:0">
+    <div class="topbar">
+      <div class="row gap10"><button class="btn-ghost" id="back-btn">← Cases</button><div class="vdiv"></div>${logo('logo-sm')}<div><div style="font-weight:600;font-size:13px">${c.name}</div><div style="font-size:10px;color:var(--t2)">DOL: ${c.dol} · ${c.type} · Idaho</div></div></div>
+      <div class="row gap8"><button class="btn2" id="to-chat">💬 Chat</button><button class="btn" id="appr-all" ${rc===0?'disabled style="opacity:.4"':''}>✓ Approve All Ready (${rc})</button></div>
+    </div>
+    <div class="stats-row" id="stats"></div>
+    <div class="col grow scroll" style="padding:8px 20px 20px" id="items"></div>
+  </div>
+  ${preview?`<div class="doc-panel"><div class="row between" style="padding:16px 16px 12px;border-bottom:1px solid var(--b);align-items:flex-start"><div style="min-width:0"><div style="font-size:12.5px;font-weight:600;margin-bottom:4px">${previewDocInfo?.name||''}</div><div style="font-size:11px;color:var(--t2)">${previewDocInfo?.cat||''} · ${previewDocInfo?.pages||''} pg${previewDocInfo?.quotable===false?' <span class="ctx-tag">context only</span>':''}</div></div><button class="btn-ghost" id="close-preview">✕</button></div><div class="col grow scroll" style="padding:16px"><pre class="doc-pre">${preview}</pre></div></div>`:''}`;
+
+  $('#back-btn',app).onclick=()=>{state.screen='cases';state.previewDoc=null;render()};
+  $('#to-chat',app).onclick=()=>{state.screen='chat';render()};
+  $('#appr-all',app).onclick=()=>{state.items.forEach(i=>{if(i.status==='ready')i.status='sent'});render()};
+  if($('#close-preview',app))$('#close-preview',app).onclick=()=>{state.previewDoc=null;render()};
+
+  // Stats
+  const stats=$('#stats',app);
+  [{n:items.length,l:"Extracted",c:"var(--t1)"},{n:items.filter(i=>i.status==='ready').length,l:"Ready",c:"var(--sage)"},{n:items.filter(i=>i.status==='needs_review').length,l:"Review",c:"var(--gold)"},{n:items.filter(i=>i.status==='flagged').length,l:"Flagged",c:"var(--red)"},{n:items.filter(i=>i.status==='sent'||i.status==='edited').length,l:"Approved",c:"var(--blue)"},{n:items.filter(i=>i.status==='ctx').length,l:"Context",c:"var(--dim)"}].forEach((s,i)=>{
+    stats.innerHTML += `<div class="row gap6"><span class="stat-n" style="color:${s.c}">${s.n}</span><span class="stat-l">${s.l}</span></div>${i<5?'<div class="stat-div"></div>':''}`;
+  });
+  stats.innerHTML += `<div style="margin-left:auto;font-size:13px;font-weight:600;color:var(--sage)">Specials: ${fmtM(c.specials)}</div>`;
+
+  // Items
+  const itemsEl=$('#items',app);
+  items.forEach((item,idx)=>{
+    const sc = STATUS[item.status]||STATUS.ready;
+    const isExp = state.expanded===item.id;
+    const isEd = state.editing===item.id;
+    const confColor = item.confidence>.9?'var(--sage)':item.confidence>.75?'var(--gold)':'var(--red)';
+    const card = h('div','card fade-in',null,{style:{borderLeft:`3px solid ${sc.c}`,animationDelay:idx*30+'ms'}});
+
+    // Two-row header: top row = type/date/provider, second row = badges
+    let headHtml = `
+      <div class="card-head-top">
+        <span class="type-tag" style="background:${item.type==='Incident'?'#b84c4c14':'#4e7a9b12'};color:${item.type==='Incident'?'var(--red)':'var(--blue)'}">${item.type}</span>
+        <span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">${item.date}</span>
+        <span style="font-size:12.5px;color:var(--t1);font-weight:500">${item.provider}</span>
+        <span style="font-size:11.5px;color:var(--t2)">@ ${item.facility}</span>
+      </div>
+      <div class="card-head-badges">
+        ${item.soap?'<span class="soap-tag">SOAP</span>':''}
+        ${item.icd.length?`<span class="icd-chip">${item.icd[0]}${item.icd.length>1?' +'+(item.icd.length-1):''}</span>`:''}
+        ${!item.quotable?'<span class="ctx-tag">ctx</span>':''}
+        <span style="font-size:11px;color:var(--t2)">${Math.round(item.confidence*100)}% conf</span>
+        <span class="conf-bar"><span class="conf-fill" style="width:${item.confidence*100}%;background:${confColor}"></span></span>
+        <span class="status-badge" style="background:${sc.c}15;color:${sc.c};border-color:${sc.c}30">${sc.l}</span>
+        <span style="color:var(--t2);margin-left:auto;transition:transform .15s;${isExp?'transform:rotate(180deg)':''}">▾</span>
+      </div>`;
+
+    const head = h('div','card-head',null);
+    head.innerHTML = headHtml;
+    head.onclick = () => { state.expanded = isExp?null:item.id; render(); };
+    card.appendChild(head);
+
+    const desc = h('div','card-desc',item.desc);
+    desc.onclick = () => { state.expanded = isExp?null:item.id; render(); };
+    card.appendChild(desc);
+
+    if (isExp) {
+      const body = h('div','card-body');
+      let fieldsHtml = '<div class="fields-grid">';
+      const fields = isEd ? state.editFields : item.fields;
+      Object.entries(fields).forEach(([k,v])=>{
+        const isSoap = k.startsWith('S —')||k.startsWith('O —')||k.startsWith('A —')||k.startsWith('P —');
+        const isWarn = k.startsWith('⚠');
+        const labelCls = isWarn?'field-label-warn':isSoap?'field-label-soap':'field-label';
+        const valCls = isWarn?'field-value field-value-warn':k==='Billed'?'field-value field-value-money':'field-value';
+        const rowCls = isSoap?'field-row field-row-soap':'field-row';
+        fieldsHtml += `<div class="${rowCls}">
+          <span class="${labelCls}">${k}</span>
+          ${isEd?`<input class="field-input" data-field="${k}" value="${v.replace(/"/g,'&quot;')}">`:`<span class="${valCls}">${v}</span>`}
+        </div>`;
+      });
+      fieldsHtml += '</div>';
+
+      const srcDoc = DOCS.find(d=>d.id===item.src);
+      fieldsHtml += `<div class="row gap8" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--b)"><span style="font-size:11px;color:var(--t2)">Source:</span><button class="source-chip" data-src="${item.src}">📄 ${srcDoc?.name||''} <span style="opacity:.5">p.${item.pg}</span></button></div>`;
+      fieldsHtml += `<div class="row gap8" style="margin-top:12px">${isEd?`<button class="btn-sm" data-save="${item.id}">Save</button><button class="btn-sm2" data-cancel>Cancel</button>`:`<button class="btn-sm2" data-edit="${item.id}">✎ Edit Fields</button>${item.status!=='sent'&&item.status!=='ctx'?`<button class="btn-sm" data-appr="${item.id}">✓ Approve</button>`:''}`}</div>`;
+
+      body.innerHTML = fieldsHtml;
+      card.appendChild(body);
+
+      // Wire up buttons after append
+      setTimeout(()=>{
+        card.querySelectorAll('[data-appr]').forEach(b=>b.onclick=()=>{const it=state.items.find(x=>x.id===b.dataset.appr);if(it)it.status='sent';render()});
+        card.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const it=state.items.find(x=>x.id===b.dataset.edit);if(it){state.editing=it.id;state.editFields={...it.fields};render()}});
+        card.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const it=state.items.find(x=>x.id===b.dataset.save);if(it){it.fields={...state.editFields};it.status='edited';state.editing=null;render()}});
+        card.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{state.editing=null;render()});
+        card.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{state.previewDoc=b.dataset.src;render()});
+        card.querySelectorAll('.field-input').forEach(inp=>inp.oninput=()=>{state.editFields[inp.dataset.field]=inp.value});
+      },0);
+    }
+    itemsEl.appendChild(card);
+  });
+}
+
+// ── CHAT ────────────────────────────────────────────────────────────────
+function renderChat(app) {
+  const c = state.activeCase;
+  const ch = CHATS.find(x=>x.id===state.activeChat);
+  const msgs = state.chatMsgs[state.activeChat]||[];
+  const pd = state.previewDoc;
+  const preview = pd ? (DOC_PREVIEWS[pd] || null) : null;
+
+  let sideHtml = `<div class="side-head"><button class="btn-ghost" id="back-btn">←</button><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600">Case Folder</div><div style="font-size:10.5px;color:var(--t2)">${c.client}</div></div></div>
+    <div style="padding:8px 10px"><button class="btn2" style="width:100%;justify-content:center;font-size:11.5px" id="to-review">☰ Review Table</button></div>
+    <div class="col grow scroll" style="padding:4px 8px" id="chat-list"></div>
+    <div style="border-top:1px solid var(--b);padding:10px 10px 12px"><div style="font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;padding:0 4px">Chat Documents</div><div id="chat-docs"></div></div>`;
+
+  let msgsHtml = '';
+  if (msgs.length===0) {
+    msgsHtml = `<div style="text-align:center;padding:60px 0;color:var(--t2)">${logo('logo-lg')}<div style="font-weight:500;font-size:14px;margin:8px 0 4px">No messages yet</div><div style="font-size:12px">Ask about case documents, Idaho law, or request a document.</div></div>`;
+  }
+  msgs.forEach(m=>{
+    if(m.role==='user'){
+      msgsHtml += `<div style="display:flex;justify-content:flex-end"><div class="bubble-user">${md(m.text)}</div></div>`;
+    } else {
+      let srcHtml = '';
+      if(m.sources?.length){
+        srcHtml = '<div class="row wrap gap4" style="margin-top:10px"><span style="font-size:10px;color:var(--t2)">Sources:</span>';
+        m.sources.forEach(s=>{ srcHtml += `<button class="cite-chip" data-doc="${s.doc}">📄 ${s.file} <span style="opacity:.5">p.${s.pg}</span></button>`; });
+        srcHtml += '</div>';
+      }
+      msgsHtml += `<div style="display:flex"><div class="bubble-ai"><div style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">★ BasaltKai</div><div style="font-size:13px;line-height:1.6">${md(m.text).replace(/\n/g,'<br>')}</div>${srcHtml}</div></div>`;
+    }
+  });
+  if(state.typing){
+    msgsHtml += `<div style="display:flex"><div class="bubble-ai"><div class="typing-dots row gap4"><span></span><span></span><span></span></div></div></div>`;
+  }
+
+  app.innerHTML = `
+  <div class="sidebar" id="sidebar">${sideHtml}</div>
+  <div class="col grow" style="min-width:0">
+    <div class="chat-top"><div class="row gap8">${logo('logo-sm')}<span style="font-weight:600;font-size:13.5px">${ch?.name||''}</span></div><div style="font-size:11px;color:var(--t2)">${c.client} · DOL ${c.dol} · Idaho</div></div>
+    <div class="col grow scroll" style="padding:20px 24px;display:flex;flex-direction:column;gap:14px" id="msg-area">${msgsHtml}<div id="chat-end"></div></div>
+    <div style="padding:12px 24px 18px;border-top:1px solid var(--b);background:var(--sf)">
+      <div class="input-wrap"><input id="chat-input" placeholder="Ask about case documents, Idaho law, or request a document…" value="${state.chatInput.replace(/"/g,'&quot;')}"><button class="send-btn" id="send-btn" style="background:${state.chatInput.trim()?'var(--gold)':'var(--s2)'};opacity:${state.chatInput.trim()?1:.35}">▶</button></div>
+      <div style="text-align:center;font-size:10px;color:var(--t2);margin-top:6px;opacity:.4">Demo · BasaltKai · Case Intelligence Platform</div>
+    </div>
+  </div>
+  ${preview?`<div class="doc-panel"><div class="row between" style="padding:16px 16px 12px;border-bottom:1px solid var(--b);align-items:flex-start"><div style="min-width:0"><div style="font-size:12.5px;font-weight:600;margin-bottom:4px">${DOCS.find(d=>d.id===pd)?.name||''}</div><div style="font-size:11px;color:var(--t2)">${DOCS.find(d=>d.id===pd)?.cat||''} · ${DOCS.find(d=>d.id===pd)?.pages||''} pg${DOCS.find(d=>d.id===pd)?.quotable===false?' <span class="ctx-tag">context only</span>':''}</div></div><button class="btn-ghost" id="close-preview">✕</button></div><div class="col grow scroll" style="padding:16px"><pre class="doc-pre">${preview}</pre></div></div>`:''}`;
+
+  // Wire events
+  $('#back-btn',app).onclick=()=>{state.screen='cases';render()};
+  $('#to-review',app).onclick=()=>{state.screen='review';render()};
+
+  // Chat list
+  const chatList=$('#chat-list',app);
+  CHATS.forEach(ch2=>{
+    const btn=h('button',`chat-item${state.activeChat===ch2.id?' active':''}`,null,{onClick:()=>{state.activeChat=ch2.id;state.previewDoc=null;render()}});
+    btn.innerHTML=`<div class="row between" style="margin-bottom:3px"><span style="font-size:12px;font-weight:600">${ch2.name}</span><span style="font-size:10px;color:var(--t2)">${ch2.time}</span></div><div style="font-size:11px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ch2.last}</div><div class="row gap6" style="margin-top:4px"><span style="font-size:10px;color:var(--t2)">📄 ${ch2.docs.length}</span>${ch2.unread>0?`<span class="unread">${ch2.unread}</span>`:''}</div>`;
+    chatList.appendChild(btn);
+  });
+
+  // Chat docs
+  const chatDocs=$('#chat-docs',app);
+  (ch?.docs||[]).forEach(did=>{
+    const doc=DOCS.find(d=>d.id===did);if(!doc)return;
+    const btn=h('button',`chat-doc${pd===did?' active':''}`,null,{onClick:()=>{state.previewDoc=pd===did?null:did;render()}});
+    btn.innerHTML=`<span style="color:${CAT_C[doc.cat]||'var(--t2)'};flex-shrink:0">📄</span><span style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${doc.name}</span>${!doc.quotable?'<span class="ctx-tag">ctx</span>':''}`;
+    chatDocs.appendChild(btn);
+  });
+  // Add demand preview link for ch-5
+  if(state.activeChat==='ch-5'){
+    const dpBtn=h('button',`chat-doc${pd==='demand-preview'?' active':''}`,null,{onClick:()=>{state.previewDoc=pd==='demand-preview'?null:'demand-preview';render()}});
+    dpBtn.innerHTML=`<span style="color:var(--gold);flex-shrink:0">📄</span><span style="font-size:11px">Generated: Demand Letter Draft</span>`;
+    chatDocs.appendChild(dpBtn);
+  }
+
+  // Citation chips
+  app.querySelectorAll('.cite-chip').forEach(b=>b.onclick=()=>{state.previewDoc=b.dataset.doc;render()});
+  if($('#close-preview',app))$('#close-preview',app).onclick=()=>{state.previewDoc=null;render()};
+
+  // Chat input
+  const inp=$('#chat-input',app);
+  inp.oninput=()=>{state.chatInput=inp.value;$('#send-btn',app).style.background=inp.value.trim()?'var(--gold)':'var(--s2)';$('#send-btn',app).style.opacity=inp.value.trim()?1:.35};
+  inp.onkeydown=(e)=>{if(e.key==='Enter')sendChatMsg()};
+  $('#send-btn',app).onclick=sendChatMsg;
+
+  // Scroll to bottom
+  setTimeout(()=>{const e=$('#chat-end',app);if(e)e.scrollIntoView({behavior:'smooth'})},50);
+}
+
+function sendChatMsg(){
+  const t=state.chatInput.trim();if(!t||state.typing)return;
+  if(!state.chatMsgs[state.activeChat])state.chatMsgs[state.activeChat]=[];
+  state.chatMsgs[state.activeChat].push({role:"user",text:t});
+  state.chatInput="";state.typing=true;render();
+  setTimeout(()=>{
+    const r="Based on the case documents and Idaho law, the records support this interpretation. Under **IC §6-801**, comparative fault doesn't reduce damages given clear fault in the BPD report.\n\nThe **2-year SOL** (IC §5-219) is relevant to timeline. Would you like me to pull specific source pages or cross-reference billing records?";
+    state.chatMsgs[state.activeChat].push({role:"ai",text:r,sources:[{file:"Ortho Records — Dr. Patel.pdf",pg:6,doc:"d2"}]});
+    state.typing=false;render();
+  },900+Math.random()*800);
+}
+
+// ── INIT ──
+render();
+</script>
+</body>
+</html>
